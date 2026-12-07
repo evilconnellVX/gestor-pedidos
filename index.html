@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#000000">
+    <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
     <meta name="apple-mobile-web-app-title" content="Gestor de Pedidos">
@@ -174,6 +175,7 @@
         </div>
 
         <form id="pin-form" onsubmit="window.unlockApp(event)" class="relative bg-[#000000]/95 backdrop-blur-xl border border-[#333333] p-7 sm:p-8 rounded-[2rem] shadow-2xl w-full max-w-sm text-center space-y-6 animate-modal">
+            <input type="text" name="username" autocomplete="username" value="admin" class="hidden" aria-hidden="true" tabindex="-1">
             <div class="space-y-3">
                 <div class="w-14 h-14 bg-[#333333]/60 border border-[#555555]/60 text-[#FF5A68] rounded-2xl flex items-center justify-center mx-auto shadow-inner">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect width="18" height="11" x="3" y="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
@@ -750,6 +752,7 @@
                     </div>
 
                     <form onsubmit="window.saveSettings(event)" class="space-y-4">
+                        <input type="text" name="username" autocomplete="username" value="admin" class="hidden" aria-hidden="true" tabindex="-1">
                         <div>
                             <label class="block text-[11px] font-bold text-[#555555] dark:text-[#F8C8DC] uppercase tracking-wider mb-1.5">Nombre del Negocio</label>
                             <input type="text" id="cfg-name" required class="w-full p-3 border border-[#F8C8DC] dark:border-[#555555] rounded-xl text-xs bg-[#F5F5F5] dark:bg-[#000000] text-[#333333] dark:text-[#FFFFFF] outline-none focus:bg-[#FFFFFF] dark:focus:bg-[#000000] focus:border-[#FF5A68] transition">
@@ -789,11 +792,11 @@
                             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
                                     <label class="block text-[11px] font-bold text-[#555555] dark:text-[#F8C8DC] uppercase tracking-wider mb-1.5">PIN de Seguridad</label>
-                                    <input type="password" id="cfg-pin" required class="w-full p-3 border border-[#F8C8DC] dark:border-[#555555] rounded-xl text-xs font-mono bg-[#F5F5F5] dark:bg-[#000000] text-[#333333] dark:text-[#FFFFFF] outline-none focus:bg-[#FFFFFF] dark:focus:bg-[#000000] focus:border-[#FF5A68] transition" placeholder="••••">
+                                    <input type="password" id="cfg-pin" autocomplete="new-password" required class="w-full p-3 border border-[#F8C8DC] dark:border-[#555555] rounded-xl text-xs font-mono bg-[#F5F5F5] dark:bg-[#000000] text-[#333333] dark:text-[#FFFFFF] outline-none focus:bg-[#FFFFFF] dark:focus:bg-[#000000] focus:border-[#FF5A68] transition" placeholder="••••">
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-[#555555] dark:text-[#F8C8DC] uppercase tracking-wider mb-1.5">Confirmar PIN</label>
-                                    <input type="password" id="cfg-confirm-pin" required class="w-full p-3 border border-[#F8C8DC] dark:border-[#555555] rounded-xl text-xs font-mono bg-[#F5F5F5] dark:bg-[#000000] text-[#333333] dark:text-[#FFFFFF] outline-none focus:bg-[#FFFFFF] dark:focus:bg-[#000000] focus:border-[#FF5A68] transition" placeholder="••••">
+                                    <input type="password" id="cfg-confirm-pin" autocomplete="new-password" required class="w-full p-3 border border-[#F8C8DC] dark:border-[#555555] rounded-xl text-xs font-mono bg-[#F5F5F5] dark:bg-[#000000] text-[#333333] dark:text-[#FFFFFF] outline-none focus:bg-[#FFFFFF] dark:focus:bg-[#000000] focus:border-[#FF5A68] transition" placeholder="••••">
                                 </div>
                             </div>
                         </div>
@@ -1619,29 +1622,67 @@
         import { getAuth, signInAnonymously, signInWithCustomToken, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
         import { getFirestore, collection, doc, setDoc, onSnapshot, addDoc, updateDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
-        const firebaseConfig = {
-  apiKey: "AIzaSyC-Qu56m35KtD9DIq17Qk3lu1Ai4a02WJA",
-  authDomain: "punto-de-venta-3c290.firebaseapp.com",
-  projectId: "punto-de-venta-3c290",
-  storageBucket: "punto-de-venta-3c290.firebasestorage.app",
-  messagingSenderId: "239887899740",
-  appId: "1:239887899740:web:9622470a64e0dd6f249a99"
-};
+        const defaultFirebaseConfig = {
+            apiKey: "AIzaSyC-Qu56m35KtD9DIq17Qk3lu1Ai4a02WJA",
+            authDomain: "punto-de-venta-3c290.firebaseapp.com",
+            projectId: "punto-de-venta-3c290",
+            storageBucket: "punto-de-venta-3c290.firebasestorage.app",
+            messagingSenderId: "239887899740",
+            appId: "1:239887899740:web:9622470a64e0dd6f249a99"
+        };
 
-        const firebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config && __firebase_config !== '{}')
+        const resolvedFirebaseConfig = (typeof __firebase_config !== 'undefined' && __firebase_config && __firebase_config !== '{}')
             ? JSON.parse(__firebase_config)
-            : customFirebaseConfig;
+            : (window.firebaseConfig || defaultFirebaseConfig);
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'gestor-pedidos-app';
+        const LOCAL_CACHE_KEY = `gestor_pedidos_cache_${appId}`;
+
+        // Hydrate from localStorage immediately so data is never blank on load
+        const loadLocalCache = () => {
+            try {
+                const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (Array.isArray(parsed.customers)) window.state.customers = parsed.customers;
+                if (Array.isArray(parsed.products)) window.state.products = parsed.products;
+                if (Array.isArray(parsed.orders)) window.state.orders = parsed.orders;
+                if (Array.isArray(parsed.logs)) window.state.logs = parsed.logs;
+                if (parsed.settings && typeof parsed.settings === 'object') {
+                    window.state.settings = { ...window.state.settings, ...parsed.settings };
+                }
+            } catch (e) {
+                console.warn('Error leyendo caché local:', e);
+            }
+        };
+
+        const persistLocalCache = () => {
+            if (window.state.isSandbox) return;
+            try {
+                localStorage.setItem(LOCAL_CACHE_KEY, JSON.stringify({
+                    customers: window.state.customers,
+                    products: window.state.products,
+                    orders: window.state.orders,
+                    logs: window.state.logs,
+                    settings: window.state.settings
+                }));
+            } catch (e) {
+                console.warn('Error guardando caché local:', e);
+            }
+        };
+
+        loadLocalCache();
 
         let app = null;
         let auth = null;
         let db = null;
 
         try {
-            app = initializeApp(firebaseConfig);
-            auth = getAuth(app);
-            db = getFirestore(app);
+            if (resolvedFirebaseConfig && resolvedFirebaseConfig.apiKey) {
+                app = initializeApp(resolvedFirebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+            }
         } catch (err) {
             console.warn("Firebase no inicializado (ejecutando en modo local):", err);
             auth = null;
@@ -1657,6 +1698,20 @@
         const getActiveOrders = () => getActiveStore().orders;
         const getActiveLogs = () => getActiveStore().logs;
         const getActiveSettings = () => getActiveStore().settings;
+
+        // Safe Firestore write wrapper with local cache fallback
+        const safeWrite = async (fn, fallbackMsg = 'Guardado en memoria local (revisa reglas/red de Firebase)') => {
+            persistLocalCache();
+            if (window.state.isSandbox || !db) return false;
+            try {
+                await fn();
+                return true;
+            } catch (err) {
+                console.error("Firestore write error:", err);
+                window.showToast(fallbackMsg, 'error');
+                return false;
+            }
+        };
 
         const getInitials = (name) => {
             if (!name || typeof name !== 'string') return 'MN';
@@ -1708,6 +1763,7 @@
 
             if (window.state.isSandbox || !db) {
                 getActiveStore().logs.unshift(logEntry);
+                persistLocalCache();
                 window.renderLogs();
                 return;
             }
@@ -1716,6 +1772,9 @@
                 await addDoc(collection(db, dbCollectionPath('logs')), logEntry);
             } catch (err) {
                 console.error("Error logging activity:", err);
+                getActiveStore().logs.unshift(logEntry);
+                persistLocalCache();
+                window.renderLogs();
             }
         };
 
@@ -1824,6 +1883,7 @@
         // Auth & Sync
         const initAuthAndSync = async () => {
             updateBrandIdentity();
+            window.renderAllViews();
             if (!auth || !db) return;
 
             try {
@@ -1834,6 +1894,7 @@
                 }
             } catch (err) {
                 console.error("Auth error:", err);
+                window.showToast("Error de autenticación en Firebase (revisa Auth Anónimo)", "error");
             }
 
             onAuthStateChanged(auth, (usr) => {
@@ -1842,35 +1903,43 @@
 
                 onSnapshot(collection(db, dbCollectionPath('customers')), (snap) => {
                     window.state.customers = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    persistLocalCache();
                     if (!window.state.isSandbox) window.renderAllViews();
+                }, (err) => {
+                    console.error("Customers snapshot error:", err);
+                    window.showToast("Sin permiso de lectura en Firestore (revisa Reglas)", "error");
                 });
 
                 onSnapshot(collection(db, dbCollectionPath('products')), (snap) => {
                     window.state.products = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    persistLocalCache();
                     if (!window.state.isSandbox) window.renderAllViews();
-                });
+                }, (err) => console.error("Products snapshot error:", err));
 
                 onSnapshot(collection(db, dbCollectionPath('orders')), (snap) => {
                     const fetched = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     fetched.sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
                     window.state.orders = fetched;
+                    persistLocalCache();
                     if (!window.state.isSandbox) window.renderAllViews();
-                });
+                }, (err) => console.error("Orders snapshot error:", err));
 
                 onSnapshot(collection(db, dbCollectionPath('logs')), (snap) => {
                     const fetchedLogs = snap.docs.map(d => ({ id: d.id, ...d.data() }));
                     fetchedLogs.sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
                     window.state.logs = fetchedLogs;
+                    persistLocalCache();
                     if (!window.state.isSandbox) window.renderLogs();
-                });
+                }, (err) => console.error("Logs snapshot error:", err));
 
                 onSnapshot(doc(db, dbCollectionPath('settings'), 'business_info'), (docSnap) => {
                     if (docSnap.exists()) {
                         window.state.settings = docSnap.data();
+                        persistLocalCache();
                         updateBrandIdentity();
                     }
                     if (!window.state.isSandbox) window.renderSettingsValues();
-                });
+                }, (err) => console.error("Settings snapshot error:", err));
             });
         };
 
@@ -3636,49 +3705,57 @@
                     const backup = JSON.parse(e.target.result);
                     if (!backup || typeof backup !== 'object') throw new Error("Archivo JSON no válido");
 
+                    const targetStore = getActiveStore();
+                    if (backup.settings) targetStore.settings = { ...targetStore.settings, ...window.normalizeJSON('settings', backup.settings) };
+                    if (Array.isArray(backup.customers)) targetStore.customers = backup.customers.map((c, idx) => ({ id: c.id || `cust_imp_${Date.now()}_${idx}`, ...c }));
+                    if (Array.isArray(backup.products)) targetStore.products = backup.products.map((p, idx) => ({ id: p.id || `prod_imp_${Date.now()}_${idx}`, ...p }));
+                    if (Array.isArray(backup.orders)) targetStore.orders = backup.orders.map((o, idx) => ({ id: o.id || `ord_imp_${Date.now()}_${idx}`, ...o }));
+                    if (Array.isArray(backup.logs)) targetStore.logs = backup.logs.map((l, idx) => ({ id: l.id || `log_imp_${Date.now()}_${idx}`, ...l }));
+
+                    persistLocalCache();
+                    updateBrandIdentity();
+                    window.renderAllViews();
+
                     if (window.state.isSandbox || !db) {
-                        if (backup.settings) getActiveStore().settings = window.normalizeJSON('settings', backup.settings);
-                        if (Array.isArray(backup.customers)) getActiveStore().customers = backup.customers;
-                        if (Array.isArray(backup.products)) getActiveStore().products = backup.products;
-                        if (Array.isArray(backup.orders)) getActiveStore().orders = backup.orders;
-                        if (Array.isArray(backup.logs)) getActiveStore().logs = backup.logs;
-                        window.renderAllViews();
                         window.showToast('Respaldo JSON cargado en memoria local');
                         return;
                     }
 
+                    if (!window.state.user && auth) {
+                        try {
+                            await signInAnonymously(auth);
+                        } catch (authErr) {
+                            console.warn('No se pudo autenticar antes de subir JSON:', authErr);
+                        }
+                    }
+
+                    window.showToast('Subiendo respaldo JSON a Firebase...');
+
                     if (backup.settings) {
-                        await setDoc(doc(db, dbCollectionPath('settings'), 'business_info'), window.normalizeJSON('settings', backup.settings));
+                        await setDoc(doc(db, dbCollectionPath('settings'), 'business_info'), window.normalizeJSON('settings', targetStore.settings));
                     }
 
-                    if (Array.isArray(backup.customers)) {
-                        for (const c of backup.customers) {
-                            if (c.id) await setDoc(doc(db, dbCollectionPath('customers'), c.id), window.normalizeJSON('customer', c));
-                        }
+                    for (const c of targetStore.customers) {
+                        await setDoc(doc(db, dbCollectionPath('customers'), c.id), window.normalizeJSON('customer', c));
                     }
 
-                    if (Array.isArray(backup.products)) {
-                        for (const p of backup.products) {
-                            if (p.id) await setDoc(doc(db, dbCollectionPath('products'), p.id), window.normalizeJSON('product', p));
-                        }
+                    for (const p of targetStore.products) {
+                        await setDoc(doc(db, dbCollectionPath('products'), p.id), window.normalizeJSON('product', p));
                     }
 
-                    if (Array.isArray(backup.orders)) {
-                        for (const o of backup.orders) {
-                            if (o.id) await setDoc(doc(db, dbCollectionPath('orders'), o.id), window.normalizeJSON('order', o));
-                        }
+                    for (const o of targetStore.orders) {
+                        await setDoc(doc(db, dbCollectionPath('orders'), o.id), window.normalizeJSON('order', o));
                     }
 
-                    if (Array.isArray(backup.logs)) {
-                        for (const l of backup.logs) {
-                            if (l.id) await setDoc(doc(db, dbCollectionPath('logs'), l.id), window.normalizeJSON('log', l));
-                        }
+                    for (const l of targetStore.logs) {
+                        await setDoc(doc(db, dbCollectionPath('logs'), l.id), window.normalizeJSON('log', l));
                     }
 
-                    window.showToast('¡Respaldo JSON cargado en Firebase!');
+                    window.showToast('¡Respaldo JSON sincronizado con Firebase!');
                     await window.logActivity('configuracion', 'importar_json', 'Respaldo JSON Importado', 'Sincronizado a Firebase');
                 } catch (err) {
-                    window.showToast('Error al importar el archivo JSON', 'error');
+                    console.error('Import JSON error:', err);
+                    window.showToast(`Error al subir a Firebase: ${err.message || 'revisa permisos/dominio'}`, 'error');
                 } finally {
                     event.target.value = '';
                 }
